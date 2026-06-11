@@ -1,0 +1,1852 @@
+yy<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DriveEasy – Vehicle Rental Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0F172A;--surface:#1E293B;--border:#334155;--muted:#475569;
+  --text:#F1F5F9;--sub:#94A3B8;--dim:#64748B;
+  --blue:#3B82F6;--indigo:#6366F1;--green:#10B981;--red:#EF4444;--amber:#F59E0B;--cyan:#06B6D4;--purple:#8B5CF6;
+  --radius:14px;--radius-sm:9px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:var(--muted);border-radius:3px}
+input,select,button,textarea{font-family:'Inter',sans-serif}
+button{cursor:pointer}
+
+/* ─── NAV ─── */
+.nav{
+  background:var(--bg);border-bottom:1px solid var(--border);
+  padding:0 28px;display:flex;align-items:center;justify-content:space-between;
+  height:64px;position:sticky;top:0;z-index:100;
+}
+.nav-logo{display:flex;align-items:center;gap:10px}
+.nav-logo-icon{
+  width:38px;height:38px;
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;
+}
+.nav-logo-text{font-size:18px;font-weight:800;letter-spacing:-0.4px}
+.nav-logo-text span{color:var(--blue)}
+.nav-tabs{display:flex;gap:4px}
+.nav-tab{
+  padding:8px 18px;border-radius:8px;border:none;background:transparent;
+  color:var(--dim);font-size:13px;font-weight:500;transition:all .2s;position:relative;
+}
+.nav-tab:hover{background:var(--surface);color:var(--text)}
+.nav-tab.active{background:var(--surface);color:var(--blue)}
+.nav-badge{
+  background:var(--red);color:#fff;font-size:10px;font-weight:700;
+  padding:2px 6px;border-radius:20px;margin-left:5px;
+}
+
+/* ─── HERO ─── */
+.hero{
+  background:linear-gradient(160deg,#0F172A 0%,#1a2744 60%,#0F172A 100%);
+  padding:56px 28px 40px;text-align:center;position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);
+  width:700px;height:350px;
+  background:radial-gradient(ellipse,rgba(59,130,246,.12) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-eye{font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--blue);margin-bottom:14px}
+.hero h1{font-size:44px;font-weight:900;line-height:1.08;letter-spacing:-1.5px;margin-bottom:14px}
+.hero h1 span{background:linear-gradient(90deg,var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{color:var(--dim);font-size:15px;max-width:460px;margin:0 auto 36px;line-height:1.65}
+.hero-stats{display:flex;gap:40px;justify-content:center;flex-wrap:wrap}
+.hero-stat-val{font-size:32px;font-weight:800;color:var(--text)}
+.hero-stat-lbl{font-size:11px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-top:3px}
+
+/* ─── FILTERS ─── */
+.filters{
+  padding:16px 28px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:64px;z-index:90;
+}
+.filter-lbl{font-size:11px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-right:2px}
+.filter-btn{
+  padding:6px 16px;border-radius:20px;border:1px solid var(--border);
+  background:transparent;color:var(--sub);font-size:13px;font-weight:500;transition:all .2s;
+}
+.filter-btn:hover{border-color:var(--blue);color:var(--blue)}
+.filter-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.filter-search{
+  flex:1;max-width:280px;background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:8px 14px;color:var(--text);font-size:13px;outline:none;
+}
+.filter-search::placeholder{color:var(--muted)}
+.filter-search:focus{border-color:var(--blue)}
+
+/* ─── VEHICLE GRID ─── */
+.grid-wrap{padding:24px 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.v-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;transition:all .25s;position:relative;
+}
+.v-card:hover{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 14px 40px rgba(59,130,246,.14)}
+.v-card-top{padding:22px 22px 14px;display:flex;align-items:flex-start;gap:14px}
+.v-card-icon{width:58px;height:58px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.v-card-name{font-size:16px;font-weight:700;color:var(--text)}
+.v-card-type{font-size:11px;color:var(--dim);font-weight:500;text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.v-card-status-badge{position:absolute;top:16px;right:16px}
+.badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px}
+.v-card-details{padding:0 22px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.v-detail{background:var(--bg);border-radius:8px;padding:8px 12px}
+.v-detail-lbl{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.v-detail-val{font-size:13px;font-weight:600;color:#CBD5E1;margin-top:2px}
+.v-card-price{padding:0 22px 14px;display:flex;align-items:baseline;gap:4px}
+.price-val{font-size:26px;font-weight:800}
+.price-unit{font-size:12px;color:var(--dim)}
+.v-card-actions{padding:0 22px 20px;display:flex;gap:10px}
+.btn-book{
+  flex:1;padding:10px;background:linear-gradient(135deg,var(--blue),var(--indigo));
+  border:none;border-radius:10px;color:#fff;font-size:13px;font-weight:600;transition:all .2s;
+}
+.btn-book:hover:not(:disabled){opacity:.88;transform:translateY(-1px)}
+.btn-book:disabled{background:var(--border);color:var(--muted);cursor:not-allowed;transform:none}
+
+/* ─── MODAL OVERLAY ─── */
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:500;
+  display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(5px);
+}
+.overlay.show{display:flex}
+.modal{
+  background:var(--surface);border:1px solid var(--border);border-radius:20px;
+  width:100%;max-width:520px;max-height:90vh;overflow-y:auto;
+}
+.modal-hdr{padding:24px 24px 0;display:flex;justify-content:space-between;align-items:flex-start}
+.modal-title{font-size:19px;font-weight:700}
+.modal-sub{font-size:13px;color:var(--dim);margin-top:3px}
+.modal-close{
+  width:32px;height:32px;border-radius:8px;border:1px solid var(--border);
+  background:var(--bg);color:var(--sub);font-size:15px;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;transition:all .2s;
+}
+.modal-close:hover{background:var(--border);color:var(--text)}
+.modal-body{padding:20px 24px 24px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grp{margin-bottom:15px}
+.form-grp label{display:block;font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}
+.form-input,.form-select{
+  width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;
+  padding:10px 14px;color:var(--text);font-size:14px;outline:none;transition:border .2s;
+}
+.form-input:focus,.form-select:focus{border-color:var(--blue)}
+.form-input::placeholder{color:var(--muted)}
+.form-input.err,.form-select.err{border-color:var(--red)}
+.err-msg{font-size:11px;color:var(--red);margin-top:4px}
+.price-summary{background:var(--bg);border-radius:12px;padding:16px;margin-bottom:16px;border:1px solid var(--border)}
+.ps-row{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-bottom:7px}
+.ps-total{display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:10px;margin-top:4px;font-size:15px;font-weight:700;color:var(--text)}
+.ps-total span:last-child{color:var(--blue)}
+.btn-confirm{
+  width:100%;padding:13px;background:linear-gradient(135deg,var(--blue),var(--indigo));
+  border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:700;transition:opacity .2s;
+}
+.btn-confirm:hover{opacity:.9}
+
+/* ─── SUCCESS ─── */
+.success-wrap{text-align:center;padding:40px 24px}
+.success-icon{font-size:58px;margin-bottom:14px}
+.success-title{font-size:22px;font-weight:800;margin-bottom:8px}
+.success-sub{font-size:14px;color:var(--dim);line-height:1.65;margin-bottom:22px}
+.booking-ref{background:var(--bg);border:1px solid var(--blue);border-radius:10px;padding:12px;font-size:14px;color:var(--blue);font-weight:700;letter-spacing:1.5px;margin-bottom:22px}
+.btn-done{padding:11px 32px;background:linear-gradient(135deg,var(--blue),var(--indigo));border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:600}
+
+/* ─── ADMIN ─── */
+.admin-wrap{padding:24px 28px}
+.admin-hdr{margin-bottom:24px}
+.admin-title{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.admin-sub{font-size:13px;color:var(--dim);margin-top:4px}
+
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:26px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.sc-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:14px}
+.sc-val{font-size:30px;font-weight:800}
+.sc-lbl{font-size:12px;color:var(--dim);font-weight:500;margin-top:3px}
+
+.admin-tabs{display:flex;gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:22px;border:1px solid var(--border)}
+.atab{flex:1;padding:9px;border:none;background:transparent;color:var(--dim);font-size:13px;font-weight:500;border-radius:9px;transition:all .2s}
+.atab.active{background:var(--surface);color:var(--text)}
+.atab:hover:not(.active){color:var(--sub)}
+
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px}
+.table-toolbar{padding:15px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px}
+.tt-title{font-size:15px;font-weight:700}
+.tt-sub{font-size:12px;color:var(--dim);margin-top:2px}
+.t-search{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:7px 12px;color:var(--text);font-size:13px;outline:none;width:220px}
+.t-search:focus{border-color:var(--blue)}
+.t-search::placeholder{color:var(--muted)}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{padding:11px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap}
+tbody td{padding:13px 16px;font-size:13px;color:#CBD5E1;border-bottom:1px solid #1E293B;vertical-align:middle;white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(59,130,246,.04)}
+.td-veh{display:flex;align-items:center;gap:10px}
+.td-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.td-primary{font-weight:600;color:var(--text)}
+.td-secondary{font-size:11px;color:var(--dim)}
+.empty-st{text-align:center;padding:48px;color:var(--muted)}
+.empty-st-icon{font-size:40px;margin-bottom:10px}
+.btn-sm{padding:5px 12px;border-radius:7px;border:none;font-size:12px;font-weight:600;transition:all .2s;margin-right:5px}
+.btn-sm:last-child{margin-right:0}
+.bd{background:rgba(239,68,68,.13);color:var(--red)}
+.bd:hover{background:var(--red);color:#fff}
+.be{background:rgba(59,130,246,.13);color:var(--blue)}
+.be:hover{background:var(--blue);color:#fff}
+.bg{background:rgba(16,185,129,.13);color:var(--green)}
+.bg:hover{background:var(--green);color:#fff}
+.bw{background:rgba(245,158,11,.13);color:var(--amber)}
+.bw:hover{background:var(--amber);color:#fff}
+
+/* ─── ADD VEHICLE CARD ─── */
+.add-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:18px}
+.add-card-hdr{display:flex;justify-content:space-between;align-items:center}
+.add-card-title{font-size:15px;font-weight:700}
+.btn-toggle{padding:7px 16px;background:rgba(59,130,246,.13);border:1px solid rgba(59,130,246,.3);border-radius:8px;color:var(--blue);font-size:13px;font-weight:600;transition:all .2s}
+.btn-toggle:hover{background:var(--blue);color:#fff}
+.add-form{margin-top:18px;display:none}
+.add-form.show{display:block}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:13px;margin-bottom:14px}
+.btn-add{padding:10px 22px;background:linear-gradient(135deg,var(--blue),var(--indigo));border:none;border-radius:10px;color:#fff;font-size:13px;font-weight:600}
+.btn-cancel{padding:10px 22px;background:var(--border);border:none;border-radius:10px;color:var(--sub);font-size:13px;font-weight:600;margin-left:8px}
+
+/* ─── REVENUE ─── */
+.rev-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:18px}
+.rev-title{font-size:15px;font-weight:700;margin-bottom:18px}
+.rev-row{display:flex;align-items:center;gap:12px;margin-bottom:13px}
+.rev-lbl{font-size:12px;color:var(--sub);width:110px;flex-shrink:0}
+.rev-track{flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.rev-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .6s cubic-bezier(.4,0,.2,1)}
+.rev-val{font-size:12px;font-weight:700;color:var(--text);width:90px;text-align:right;flex-shrink:0}
+
+/* ─── DELETE CONFIRM ─── */
+.del-wrap{text-align:center;padding:34px 24px}
+.del-icon{font-size:50px;margin-bottom:14px}
+.del-title{font-size:19px;font-weight:700;margin-bottom:8px}
+.del-sub{font-size:13px;color:var(--dim);line-height:1.65;margin-bottom:24px}
+.del-actions{display:flex;gap:12px;justify-content:center}
+
+/* ─── TOAST ─── */
+.toast{
+  position:fixed;bottom:24px;right:24px;z-index:999;
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:14px 20px;font-size:13px;font-weight:500;color:var(--text);
+  display:flex;align-items:center;gap:10px;
+  transform:translateY(100px);opacity:0;transition:all .35s;max-width:300px;
+  box-shadow:0 8px 32px rgba(0,0,0,.4);
+}
+.toast.show{transform:translateY(0);opacity:1}
+.toast-icon{font-size:18px}
+
+/* ─── EMPTY ─── */
+#empty-vehicles{display:none;text-align:center;padding:48px;color:var(--dim)}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:640px){
+  .hero h1{font-size:28px}
+  .nav-logo-text{font-size:15px}
+  .nav-tab{padding:7px 10px;font-size:12px}
+  .form-row{grid-template-columns:1fr}
+  .hero-stats{gap:22px}
+  table{font-size:12px}
+  thead th,tbody td{padding:9px 10px}
+  .filters{padding:12px 16px}
+  .grid-wrap{padding:16px}
+  .admin-wrap{padding:16px}
+  .hero{padding:40px 16px 30px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo">
+    <div class="nav-logo-icon">🚗</div>
+    <div class="nav-logo-text">Drive<span>Easy</span></div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchView('customer')">🏠 Browse</button>
+    <button class="nav-tab" id="admin-tab-btn" onclick="switchView('admin')">⚙️ Admin</button>
+  </div>
+</nav>
+
+<!-- ══ CUSTOMER VIEW ══ -->
+<div id="view-customer">
+  <div class="hero">
+    <div class="hero-eye">Vehicle Rental Service</div>
+    <h1>Find Your <span>Perfect Ride</span></h1>
+    <p class="hero-sub">Premium fleet. Transparent pricing. Instant booking with doorstep delivery.</p>
+    <div class="hero-stats">
+      <div><div class="hero-stat-val" id="stat-available">0</div><div class="hero-stat-lbl">Available</div></div>
+      <div><div class="hero-stat-val" id="stat-total">0</div><div class="hero-stat-lbl">Total Fleet</div></div>
+      <div><div class="hero-stat-val" id="stat-rented">0</div><div class="hero-stat-lbl">Currently Rented</div></div>
+      <div><div class="hero-stat-val">24/7</div><div class="hero-stat-lbl">Support</div></div>
+    </div>
+  </div>
+
+  <div class="filters">
+    <span class="filter-lbl">Filter:</span>
+    <button class="filter-btn active" onclick="setFilter('All',this)">All</button>
+    <button class="filter-btn" onclick="setFilter('Sedan',this)">Sedan</button>
+    <button class="filter-btn" onclick="setFilter('SUV',this)">SUV</button>
+    <button class="filter-btn" onclick="setFilter('Bike',this)">Bike</button>
+    <button class="filter-btn" onclick="setFilter('Scooter',this)">Scooter</button>
+    <button class="filter-btn" onclick="setFilter('Van',this)">Van</button>
+    <input class="filter-search" placeholder="🔍  Search vehicle or plate…" oninput="searchVehicles(this.value)" />
+  </div>
+
+  <div class="grid-wrap">
+    <div class="grid" id="vehicle-grid"></div>
+    <div id="empty-vehicles" style="display:none;text-align:center;padding:48px;color:#475569">
+      <div style="font-size:40px;margin-bottom:10px">🔍</div>
+      <div>No vehicles match your search.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADMIN VIEW ══ -->
+<div id="view-admin" style="display:none">
+  <div class="admin-wrap">
+    <div class="admin-hdr">
+      <div class="admin-title">Admin Dashboard</div>
+      <div class="admin-sub">Manage fleet, bookings, and revenue in one place</div>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="stat-grid" id="admin-stats"></div>
+
+    <!-- ADMIN TABS -->
+    <div class="admin-tabs">
+      <button class="atab active" onclick="switchAdminTab('bookings',this)">📋 Bookings</button>
+      <button class="atab" onclick="switchAdminTab('vehicles',this)">🚗 Fleet</button>
+      <button class="atab" onclick="switchAdminTab('revenue',this)">💰 Revenue</button>
+    </div>
+
+    <!-- BOOKINGS PANEL -->
+    <div id="panel-bookings">
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div><div class="tt-title">All Bookings</div><div class="tt-sub" id="booking-count"></div></div>
+          <input class="t-search" placeholder="🔍  Search…" oninput="filterBookings(this.value)"/>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th>Booking ID</th><th>Customer</th><th>Vehicle</th><th>Dates</th>
+              <th>Days</th><th>Total</th><th>Payment</th><th>Status</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="bookings-tbody"></tbody>
+          </table>
+        </div>
+        <div id="empty-bookings" style="display:none" class="empty-st"><div class="empty-st-icon">📋</div><div>No bookings yet.</div></div>
+      </div>
+    </div>
+
+    <!-- FLEET PANEL -->
+    <div id="panel-vehicles" style="display:none">
+      <div class="add-card">
+        <div class="add-card-hdr">
+          <div class="add-card-title">➕ Add New Vehicle</div>
+          <button class="btn-toggle" onclick="toggleAddForm()">+ Add Vehicle</button>
+        </div>
+        <div class="add-form" id="add-vehicle-form">
+          <div class="form-grid">
+            <div class="form-grp" style="margin-bottom:0"><label>Vehicle Name *</label><input class="form-input" id="av-name" placeholder="e.g. Toyota Innova"/><div class="err-msg" id="err-av-name"></div></div>
+            <div class="form-grp" style="margin-bottom:0"><label>Number Plate *</label><input class="form-input" id="av-plate" placeholder="TN-01-AA-0001"/><div class="err-msg" id="err-av-plate"></div></div>
+            <div class="form-grp" style="margin-bottom:0"><label>Price / Day (₹) *</label><input class="form-input" id="av-price" type="number" placeholder="1500"/><div class="err-msg" id="err-av-price"></div></div>
+            <div class="form-grp" style="margin-bottom:0"><label>Seats</label><input class="form-input" id="av-seats" type="number" value="5"/></div>
+            <div class="form-grp" style="margin-bottom:0">
+              <label>Type</label>
+              <select class="form-select" id="av-type">
+                <option>Sedan</option><option>SUV</option><option>Bike</option><option>Scooter</option><option>Van</option>
+              </select>
+            </div>
+            <div class="form-grp" style="margin-bottom:0">
+              <label>Fuel</label>
+              <select class="form-select" id="av-fuel">
+                <option>Petrol</option><option>Diesel</option><option>Electric</option><option>CNG</option>
+              </select>
+            </div>
+            <div class="form-grp" style="margin-bottom:0">
+              <label>Emoji Icon</label>
+              <select class="form-select" id="av-icon">
+                <option>🚗</option><option>🚙</option><option>🚕</option><option>🚐</option>
+                <option>🏍️</option><option>🛵</option><option>🚌</option><option>🛻</option>
+              </select>
+            </div>
+            <div class="form-grp" style="margin-bottom:0">
+              <label>Card Color</label>
+              <input type="color" id="av-color" value="#3B82F6" style="width:100%;height:40px;background:#0F172A;border:1px solid #334155;border-radius:10px;cursor:pointer;padding:4px"/>
+            </div>
+          </div>
+          <button class="btn-add" onclick="addVehicle()">Add Vehicle</button>
+          <button class="btn-cancel" onclick="cancelAddForm()">Cancel</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div><div class="tt-title">Fleet Management</div><div class="tt-sub" id="fleet-count"></div></div>
+          <input class="t-search" placeholder="🔍  Search…" oninput="filterFleet(this.value)"/>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th>Vehicle</th><th>Type</th><th>Plate</th><th>Seats</th>
+              <th>Fuel</th><th>Price/Day</th><th>Status</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="fleet-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- REVENUE PANEL -->
+    <div id="panel-revenue" style="display:none">
+      <div class="rev-card">
+        <div class="rev-title">💰 Revenue by Vehicle Type</div>
+        <div id="rev-bars"><div style="color:#475569;font-size:13px">No revenue data yet.</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div><div class="tt-title">Paid Bookings</div><div class="tt-sub" id="rev-count"></div></div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th>Booking ID</th><th>Vehicle</th><th>Customer</th><th>Days</th><th>Amount</th><th>Payment</th><th>Status</th>
+            </tr></thead>
+            <tbody id="rev-tbody"></tbody>
+          </table>
+        </div>
+        <div id="empty-rev" style="display:none" class="empty-st"><div class="empty-st-icon">💰</div><div>No revenue yet.</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ BOOKING MODAL ══ -->
+<div class="overlay" id="booking-overlay">
+  <div class="modal" id="booking-modal">
+    <div class="modal-hdr">
+      <div>
+        <div class="modal-title" id="bm-title">Book Vehicle</div>
+        <div class="modal-sub" id="bm-sub"></div>
+      </div>
+      <button class="modal-close" onclick="closeBooking()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-grp"><label>Full Name *</label><input class="form-input" id="f-name" placeholder="Your full name"/><div class="err-msg" id="e-name"></div></div>
+        <div class="form-grp"><label>Phone Number *</label><input class="form-input" id="f-phone" placeholder="10-digit number" maxlength="10"/><div class="err-msg" id="e-phone"></div></div>
+      </div>
+      <div class="form-grp"><label>Email Address *</label><input class="form-input" id="f-email" placeholder="your@email.com"/><div class="err-msg" id="e-email"></div></div>
+      <div class="form-row">
+        <div class="form-grp"><label>Pick-up Date *</label><input type="date" class="form-input" id="f-from"/><div class="err-msg" id="e-from"></div></div>
+        <div class="form-grp"><label>Return Date *</label><input type="date" class="form-input" id="f-to"/><div class="err-msg" id="e-to"></div></div>
+      </div>
+      <div class="form-row">
+        <div class="form-grp">
+          <label>Purpose</label>
+          <select class="form-select" id="f-purpose">
+            <option>Personal</option><option>Business</option><option>Tourism</option><option>Wedding</option><option>Airport Transfer</option>
+          </select>
+        </div>
+        <div class="form-grp">
+          <label>Payment Mode</label>
+          <select class="form-select" id="f-payment">
+            <option>Cash</option><option>UPI</option><option>Card</option><option>Net Banking</option>
+          </select>
+        </div>
+      </div>
+      <div class="price-summary">
+        <div class="ps-row"><span id="ps-days-label">₹0 × 1 day</span><span id="ps-amount">₹0</span></div>
+        <div class="ps-row"><span>Service fee</span><span>₹0</span></div>
+        <div class="ps-total"><span>Total Amount</span><span id="ps-total">₹0</span></div>
+      </div>
+      <button class="btn-confirm" id="btn-confirm-booking" onclick="confirmBooking()">Confirm Booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SUCCESS MODAL ══ -->
+<div class="overlay" id="success-overlay">
+  <div class="modal" style="max-width:440px">
+    <div class="success-wrap">
+      <div class="success-icon">🎉</div>
+      <div class="success-title">Booking Confirmed!</div>
+      <div class="success-sub" id="success-msg"></div>
+      <div class="booking-ref" id="success-ref"></div>
+      <button class="btn-done" onclick="closeSuccess()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DELETE CONFIRM MODAL ══ -->
+<div class="overlay" id="delete-overlay">
+  <div class="modal" style="max-width:380px">
+    <div class="del-wrap">
+      <div class="del-icon">⚠️</div>
+      <div class="del-title">Delete Vehicle?</div>
+      <div class="del-sub">This action cannot be undone. The vehicle will be permanently removed from the fleet.</div>
+      <div class="del-actions">
+        <button class="btn-sm bd" style="padding:10px 24px;font-size:13px" onclick="confirmDelete()">Yes, Delete</button>
+        <button class="btn-sm be" style="padding:10px 24px;font-size:13px" onclick="closeDelete()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast"><span class="toast-icon" id="toast-icon">✅</span><span id="toast-msg"></span></div>
+
+<script>
+// ─── STATE ─────────────────────────────────────────────────────────────────────
+let vehicles = [
+  {id:1,name:"Toyota Camry",type:"Sedan",plate:"TN-01-AB-1234",seats:5,fuel:"Petrol",price:1200,icon:"🚗",status:"available",color:"#3B82F6"},
+  {id:2,name:"Mahindra Thar",type:"SUV",plate:"KA-02-CD-5678",seats:4,fuel:"Diesel",price:2500,icon:"🚙",status:"available",color:"#10B981"},
+  {id:3,name:"Honda Activa",type:"Scooter",plate:"MH-03-EF-9012",seats:2,fuel:"Petrol",price:400,icon:"🛵",status:"available",color:"#F59E0B"},
+  {id:4,name:"Tempo Traveller",type:"Van",plate:"DL-04-GH-3456",seats:12,fuel:"Diesel",price:4500,icon:"🚐",status:"available",color:"#8B5CF6"},
+  {id:5,name:"Royal Enfield",type:"Bike",plate:"GJ-05-IJ-7890",seats:2,fuel:"Petrol",price:900,icon:"🏍️",status:"available",color:"#EF4444"},
+  {id:6,name:"Hyundai Creta",type:"SUV",plate:"RJ-06-KL-2345",seats:5,fuel:"Petrol",price:2000,icon:"🚘",status:"available",color:"#06B6D4"},
+];
+let bookings = [];
+let nextVId = 7, nextBId = 1;
+let currentFilter = "All", currentSearch = "";
+let activeVehicle = null, deleteTarget = null;
+
+// ─── HELPERS ───────────────────────────────────────────────────────────────────
+const today = () => new Date().toISOString().split("T")[0];
+const fmt = d => new Date(d).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+const days = (a,b) => Math.max(1,Math.ceil((new Date(b)-new Date(a))/86400000));
+const rupee = n => "₹"+Number(n).toLocaleString("en-IN");
+const sc = {available:"#10B981",booked:"#EF4444",maintenance:"#F59E0B"};
+const bsc = {confirmed:"#10B981",cancelled:"#EF4444",completed:"#3B82F6",pending:"#F59E0B"};
+
+function showToast(msg,icon="✅"){
+  const t=document.getElementById("toast");
+  document.getElementById("toast-msg").textContent=msg;
+  document.getElementById("toast-icon").textContent=icon;
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),3000);
+}
+
+// ─── VIEW SWITCHING ─────────────────────────────────────────────────────────────
+function switchView(v){
+  document.getElementById("view-customer").style.display=v==="customer"?"":"none";
+  document.getElementById("view-admin").style.display=v==="admin"?"":"none";
+  document.querySelectorAll(".nav-tab").forEach((t,i)=>t.classList.toggle("active",(i===0&&v==="customer")||(i===1&&v==="admin")));
+  if(v==="admin"){ renderAdmin(); }
+  else { renderGrid(); updateHeroStats(); }
+}
+
+// ─── CUSTOMER ──────────────────────────────────────────────────────────────────
+function updateHeroStats(){
+  const avail = vehicles.filter(v=>v.status==="available").length;
+  const rented = vehicles.filter(v=>v.status==="booked").length;
+  document.getElementById("stat-available").textContent=avail;
+  document.getElementById("stat-total").textContent=vehicles.length;
+  document.getElementById("stat-rented").textContent=rented;
+}
+
+function setFilter(type,btn){
+  currentFilter=type;
+  document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  renderGrid();
+}
+
+function searchVehicles(q){ currentSearch=q; renderGrid(); }
+
+function renderGrid(){
+  const grid=document.getElementById("vehicle-grid");
+  const empty=document.getElementById("empty-vehicles");
+  const filtered=vehicles.filter(v=>{
+    const matchT=currentFilter==="All"||v.type===currentFilter;
+    const matchS=v.name.toLowerCase().includes(currentSearch.toLowerCase())||v.plate.toLowerCase().includes(currentSearch.toLowerCase());
+    return matchT&&matchS;
+  });
+  grid.innerHTML="";
+  if(!filtered.length){ empty.style.display="block"; return; }
+  empty.style.display="none";
+  filtered.forEach(v=>{
+    const avail=v.status==="available";
+    const btnLabel=v.status==="available"?"Book Now":v.status==="booked"?"Not Available":"In Maintenance";
+    grid.innerHTML+=`
+    <div class="v-card">
+      <div class="v-card-status-badge">
+        <span class="badge" style="background:${sc[v.status]}22;color:${sc[v.status]}">${v.status}</span>
+      </div>
+      <div class="v-card-top">
+        <div class="v-card-icon" style="background:${v.color}22">${v.icon}</div>
+        <div>
+          <div class="v-card-name">${v.name}</div>
+          <div class="v-card-type">${v.type} · ${v.plate}</div>
+        </div>
+      </div>
+      <div class="v-card-details">
+        <div class="v-detail"><div class="v-detail-lbl">Seats</div><div class="v-detail-val">${v.seats} persons</div></div>
+        <div class="v-detail"><div class="v-detail-lbl">Fuel</div><div class="v-detail-val">${v.fuel}</div></div>
+      </div>
+      <div class="v-card-price">
+        <span class="price-val">${rupee(v.price)}</span>
+        <span class="price-unit">/ day</span>
+      </div>
+      <div class="v-card-actions">
+        <button class="btn-book" ${!avail?"disabled":""} onclick="openBooking(${v.id})">${btnLabel}</button>
+      </div>
+    </div>`;
+  });
+}
+
+// ─── BOOKING MODAL ─────────────────────────────────────────────────────────────
+function openBooking(id){
+  activeVehicle=vehicles.find(v=>v.id===id);
+  if(!activeVehicle||activeVehicle.status!=="available") return;
+  document.getElementById("bm-title").textContent=`${activeVehicle.icon} Book ${activeVehicle.name}`;
+  document.getElementById("bm-sub").textContent=`${activeVehicle.type} · ${activeVehicle.plate} · ${rupee(activeVehicle.price)}/day`;
+  document.getElementById("f-name").value="";
+  document.getElementById("f-phone").value="";
+  document.getElementById("f-email").value="";
+  document.getElementById("f-from").value=today();
+  document.getElementById("f-to").value=today();
+  document.getElementById("f-purpose").value="Personal";
+  document.getElementById("f-payment").value="Cash";
+  ["name","phone","email","from","to"].forEach(k=>{ document.getElementById("e-"+k).textContent=""; document.getElementById("f-"+k).classList.remove("err"); });
+  updatePriceSummary();
+  document.getElementById("booking-overlay").classList.add("show");
+  document.getElementById("f-from").addEventListener("change",updatePriceSummary);
+  document.getElementById("f-to").addEventListener("change",updatePriceSummary);
+}
+
+function updatePriceSummary(){
+  if(!activeVehicle) return;
+  const from=document.getElementById("f-from").value;
+  const to=document.getElementById("f-to").value;
+  const d=from&&to?days(from,to):1;
+  const total=d*activeVehicle.price;
+  document.getElementById("ps-days-label").textContent=`${rupee(activeVehicle.price)} × ${d} day${d>1?"s":""}`;
+  document.getElementById("ps-amount").textContent=rupee(total);
+  document.getElementById("ps-total").textContent=rupee(total);
+  document.getElementById("btn-confirm-booking").textContent=`Confirm Booking · ${rupee(total)}`;
+}
+
+function closeBooking(){
+  document.getElementById("booking-overlay").classList.remove("show");
+  activeVehicle=null;
+}
+
+function validateBooking(){
+  let ok=true;
+  const name=document.getElementById("f-name").value.trim();
+  const phone=document.getElementById("f-phone").value.trim();
+  const email=document.getElementById("f-email").value.trim();
+  const from=document.getElementById("f-from").value;
+  const to=document.getElementById("f-to").value;
+  const setErr=(k,m)=>{ document.getElementById("e-"+k).textContent=m; document.getElementById("f-"+k).classList.add("err"); ok=false; };
+  const clrErr=(k)=>{ document.getElementById("e-"+k).textContent=""; document.getElementById("f-"+k).classList.remove("err"); };
+  if(!name){ setErr("name","Full name is required"); } else clrErr("name");
+  if(!/^[0-9]{10}$/.test(phone)){ setErr("phone","Enter valid 10-digit number"); } else clrErr("phone");
+  if(!email.includes("@")){ setErr("email","Enter a valid email address"); } else clrErr("email");
+  if(!from){ setErr("from","Select pick-up date"); } else clrErr("from");
+  if(!to||to<from){ setErr("to","Return date must be after pick-up"); } else clrErr("to");
+  return ok;
+}
+
+function confirmBooking(){
+  if(!validateBooking()) return;
+  const from=document.getElementById("f-from").value;
+  const to=document.getElementById("f-to").value;
+  const d=days(from,to);
+  const total=d*activeVehicle.price;
+  const bk={
+    id:"BK"+String(nextBId++).padStart(4,"0"),
+    vehicleId:activeVehicle.id,
+    vehicleName:activeVehicle.name,
+    vehicleType:activeVehicle.type,
+    vehicleIcon:activeVehicle.icon,
+    vehiclePlate:activeVehicle.plate,
+    customerName:document.getElementById("f-name").value.trim(),
+    customerPhone:document.getElementById("f-phone").value.trim(),
+    customerEmail:document.getElementById("f-email").value.trim(),
+    from,to,d,total,
+    purpose:document.getElementById("f-purpose").value,
+    payment:document.getElementById("f-payment").value,
+    status:"confirmed",
+    bookedAt:new Date().toLocaleString("en-IN"),
+  };
+  bookings.unshift(bk);
+  vehicles=vehicles.map(v=>v.id===activeVehicle.id?{...v,status:"booked"}:v);
+  closeBooking();
+  document.getElementById("success-msg").textContent=
+    `Your ${bk.vehicleName} is reserved from ${fmt(bk.from)} to ${fmt(bk.to)}. We'll contact you on ${bk.customerPhone}.`;
+  document.getElementById("success-ref").textContent="Booking ID: "+bk.id;
+  document.getElementById("success-overlay").classList.add("show");
+  updateHeroStats();
+  renderGrid();
+  updateAdminBadge();
+}
+
+function closeSuccess(){ document.getElementById("success-overlay").classList.remove("show"); }
+
+// ─── ADMIN ─────────────────────────────────────────────────────────────────────
+function updateAdminBadge(){
+  const active=bookings.filter(b=>b.status==="confirmed").length;
+  const btn=document.getElementById("admin-tab-btn");
+  const existing=btn.querySelector(".nav-badge");
+  if(existing) existing.remove();
+  if(active>0){ btn.innerHTML=`⚙️ Admin<span class="nav-badge">${active}</span>`; }
+}
+
+function renderAdmin(){
+  renderAdminStats();
+  renderBookingsTable("",bookings);
+  renderFleetTable("",vehicles);
+  renderRevenue();
+  updateAdminBadge();
+}
+
+function renderAdminStats(){
+  const avail=vehicles.filter(v=>v.status==="available").length;
+  const active=bookings.filter(b=>b.status==="confirmed").length;
+  const revenue=bookings.filter(b=>b.status!=="cancelled").reduce((s,b)=>s+b.total,0);
+  const maint=vehicles.filter(v=>v.status==="maintenance").length;
+  const stats=[
+    {icon:"🚗",bg:"#3B82F622",val:vehicles.length,lbl:"Total Vehicles"},
+    {icon:"✅",bg:"#10B98122",val:avail,lbl:"Available"},
+    {icon:"📋",bg:"#6366F122",val:bookings.length,lbl:"Total Bookings"},
+    {icon:"🔴",bg:"#EF444422",val:active,lbl:"Active Bookings"},
+    {icon:"💰",bg:"#F59E0B22",val:rupee(revenue),lbl:"Total Revenue"},
+    {icon:"🔧",bg:"#F59E0B22",val:maint,lbl:"In Maintenance"},
+  ];
+  document.getElementById("admin-stats").innerHTML=stats.map(s=>`
+    <div class="stat-card">
+      <div class="sc-icon" style="background:${s.bg}">${s.icon}</div>
+      <div class="sc-val">${s.val}</div>
+      <div class="sc-lbl">${s.lbl}</div>
+    </div>`).join("");
+}
+
+function switchAdminTab(tab,btn){
+  document.querySelectorAll(".atab").forEach(t=>t.classList.remove("active"));
+  btn.classList.add("active");
+  ["bookings","vehicles","revenue"].forEach(p=>document.getElementById("panel-"+p).style.display="none");
+  document.getElementById("panel-"+tab).style.display="";
+  if(tab==="revenue") renderRevenue();
+}
+
+// BOOKINGS TABLE
+function filterBookings(q){ renderBookingsTable(q,bookings); }
+function renderBookingsTable(q,bkList){
+  const filtered=bkList.filter(b=>
+    b.customerName.toLowerCase().includes(q.toLowerCase())||
+    b.vehicleName.toLowerCase().includes(q.toLowerCase())||
+    b.id.toLowerCase().includes(q.toLowerCase())
+  );
+  const tbody=document.getElementById("bookings-tbody");
+  const empty=document.getElementById("empty-bookings");
+  document.getElementById("booking-count").textContent=filtered.length+" records";
+  if(!filtered.length){ tbody.innerHTML=""; empty.style.display="block"; return; }
+  empty.style.display="none";
+  tbody.innerHTML=filtered.map(b=>`
+    <tr>
+      <td style="font-weight:700;color:#3B82F6;font-family:monospace">${b.id}</td>
+      <td><div class="td-primary">${b.customerName}</div><div class="td-secondary">${b.customerPhone}</div></td>
+      <td><div class="td-veh"><div class="td-icon" style="background:#3B82F622">${b.vehicleIcon}</div><div><div class="td-primary">${b.vehicleName}</div><div class="td-secondary">${b.vehiclePlate}</div></div></div></td>
+      <td><div style="font-size:12px">${fmt(b.from)}</div><div style="font-size:12px">${fmt(b.to)}</div></td>
+      <td style="font-weight:600">${b.d}d</td>
+      <td style="font-weight:700;color:#10B981">${rupee(b.total)}</td>
+      <td style="color:#94A3B8">${b.payment}</td>
+      <td><span class="badge" style="background:${bsc[b.status]}22;color:${bsc[b.status]}">${b.status}</span></td>
+      <td>${b.status==="confirmed"?`
+        <button class="btn-sm bg" onclick="completeBooking('${b.id}')">✓ Done</button>
+        <button class="btn-sm bd" onclick="cancelBooking('${b.id}')">✕</button>`:""
+      }</td>
+    </tr>`).join("");
+}
+
+function cancelBooking(id){
+  const bk=bookings.find(b=>b.id===id);
+  bookings=bookings.map(b=>b.id===id?{...b,status:"cancelled"}:b);
+  if(bk) vehicles=vehicles.map(v=>v.id===bk.vehicleId?{...v,status:"available"}:v);
+  renderAdmin(); renderGrid(); updateHeroStats();
+  showToast("Booking "+id+" cancelled","❌");
+}
+
+function completeBooking(id){
+  const bk=bookings.find(b=>b.id===id);
+  bookings=bookings.map(b=>b.id===id?{...b,status:"completed"}:b);
+  if(bk) vehicles=vehicles.map(v=>v.id===bk.vehicleId?{...v,status:"available"}:v);
+  renderAdmin(); renderGrid(); updateHeroStats();
+  showToast("Booking "+id+" marked complete","✅");
+}
+
+// FLEET TABLE
+function filterFleet(q){ renderFleetTable(q,vehicles); }
+function renderFleetTable(q,vList){
+  const filtered=vList.filter(v=>
+    v.name.toLowerCase().includes(q.toLowerCase())||
+    v.plate.toLowerCase().includes(q.toLowerCase())
+  );
+  document.getElementById("fleet-count").textContent=filtered.length+" vehicles";
+  document.getElementById("fleet-tbody").innerHTML=filtered.map(v=>`
+    <tr>
+      <td class="td-veh"><div class="td-icon" style="background:${v.color}22">${v.icon}</div><span style="font-weight:600;color:#F1F5F9">${v.name}</span></td>
+      <td>${v.type}</td>
+      <td style="font-family:monospace;color:#94A3B8">${v.plate}</td>
+      <td>${v.seats}</td>
+      <td>${v.fuel}</td>
+      <td style="font-weight:700;color:#10B981">${rupee(v.price)}</td>
+      <td><span class="badge" style="background:${sc[v.status]}22;color:${sc[v.status]}">${v.status}</span></td>
+      <td>
+        <button class="btn-sm bw" onclick="toggleMaintenance(${v.id})">${v.status==="maintenance"?"▶ Activate":"🔧 Maint."}</button>
+        <button class="btn-sm bd" onclick="openDelete(${v.id})">🗑 Delete</button>
+      </td>
+    </tr>`).join("");
+}
+
+function toggleMaintenance(id){
+  vehicles=vehicles.map(v=>v.id===id?{...v,status:v.status==="maintenance"?"available":"maintenance"}:v);
+  renderAdmin(); renderGrid(); updateHeroStats();
+  const v=vehicles.find(v=>v.id===id);
+  showToast(`${v.name} set to ${v.status}`,"🔧");
+}
+
+// DELETE
+function openDelete(id){ deleteTarget=id; document.getElementById("delete-overlay").classList.add("show"); }
+function closeDelete(){ document.getElementById("delete-overlay").classList.remove("show"); deleteTarget=null; }
+function confirmDelete(){
+  const v=vehicles.find(v=>v.id===deleteTarget);
+  vehicles=vehicles.filter(v=>v.id!==deleteTarget);
+  closeDelete();
+  renderAdmin(); renderGrid(); updateHeroStats();
+  showToast(`${v.name} deleted from fleet`,"🗑️");
+}
+
+// ADD VEHICLE
+let addFormOpen=false;
+function toggleAddForm(){
+  addFormOpen=!addFormOpen;
+  document.getElementById("add-vehicle-form").classList.toggle("show",addFormOpen);
+  document.querySelector(".btn-toggle").textContent=addFormOpen?"✕ Cancel":"+ Add Vehicle";
+}
+function cancelAddForm(){
+  addFormOpen=false;
+  document.getElementById("add-vehicle-form").classList.remove("show");
+  document.querySelector(".btn-toggle").textContent="+ Add Vehicle";
+}
+function addVehicle(){
+  const name=document.getElementById("av-name").value.trim();
+  const plate=document.getElementById("av-plate").value.trim();
+  const price=document.getElementById("av-price").value;
+  let ok=true;
+  const se=(id,m)=>{ document.getElementById("err-"+id).textContent=m; document.getElementById(id.replace("err-","")).classList.add("err"); ok=false; };
+  const ce=(id)=>{ document.getElementById("err-"+id).textContent=""; document.getElementById(id.replace("err-","")).classList.remove("err"); };
+  if(!name){ se("av-name","Vehicle name is required"); } else ce("av-name");
+  if(!plate){ se("av-plate","Plate number is required"); } else ce("av-plate");
+  if(!price||isNaN(price)||Number(price)<=0){ se("av-price","Enter a valid price"); } else ce("av-price");
+  if(!ok) return;
+  vehicles.push({
+    id:nextVId++,name,
+    type:document.getElementById("av-type").value,
+    plate:plate.toUpperCase(),
+    seats:Number(document.getElementById("av-seats").value)||5,
+    fuel:document.getElementById("av-fuel").value,
+    price:Number(price),
+    icon:document.getElementById("av-icon").value,
+    status:"available",
+    color:document.getElementById("av-color").value,
+  });
+  document.getElementById("av-name").value="";
+  document.getElementById("av-plate").value="";
+  document.getElementById("av-price").value="";
+  document.getElementById("av-seats").value="5";
+  cancelAddForm();
+  renderAdmin(); renderGrid(); updateHeroStats();
+  showToast("Vehicle added to fleet","✅");
+}
+
+// REVENUE
+function renderRevenue(){
+  const paid=bookings.filter(b=>b.status!=="cancelled");
+  const byType={};
+  paid.forEach(b=>{ byType[b.vehicleType]=(byType[b.vehicleType]||0)+b.total; });
+  const maxR=Math.max(...Object.values(byType),1);
+  const bars=document.getElementById("rev-bars");
+  if(!Object.keys(byType).length){
+    bars.innerHTML=`<div style="color:#475569;font-size:13px">No revenue data yet.</div>`;
+  } else {
+    bars.innerHTML=Object.entries(byType).sort((a,b)=>b[1]-a[1]).map(([t,r])=>`
+      <div class="rev-row">
+        <div class="rev-lbl">${t}</div>
+        <div class="rev-track"><div class="rev-fill" style="width:${(r/maxR)*100}%"></div></div>
+        <div class="rev-val">${rupee(r)}</div>
+      </div>`).join("");
+  }
+  document.getElementById("rev-count").textContent=paid.length+" records";
+  const empty=document.getElementById("empty-rev");
+  const tbody=document.getElementById("rev-tbody");
+  if(!paid.length){ tbody.innerHTML=""; empty.style.display="block"; return; }
+  empty.style.display="none";
+  tbody.innerHTML=paid.map(b=>`
+    <tr>
+      <td style="font-weight:700;color:#3B82F6;font-family:monospace">${b.id}</td>
+      <td>${b.vehicleIcon} ${b.vehicleName}</td>
+      <td>${b.customerName}</td>
+      <td>${b.d}d</td>
+      <td style="font-weight:700;color:#10B981">${rupee(b.total)}</td>
+      <td>${b.payment}</td>
+      <td><span class="badge" style="background:${bsc[b.status]}22;color:${bsc[b.status]}">${b.status}</span></td>
+    </tr>`).join("");
+}
+
+// OVERLAY CLOSE ON OUTSIDE CLICK
+document.getElementById("booking-overlay").addEventListener("click",function(e){ if(e.target===this) closeBooking(); });
+document.getElementById("delete-overlay").addEventListener("click",function(e){ if(e.target===this) closeDelete(); });
+
+// ─── INIT ──────────────────────────────────────────────────────────────────────
+renderGrid();
+updateHeroStats();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DriveEasy – Vehicle Rental Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0F172A;--surface:#1E293B;--border:#334155;--muted:#475569;
+  --text:#F1F5F9;--sub:#94A3B8;--dim:#64748B;
+  --blue:#3B82F6;--indigo:#6366F1;--green:#10B981;--red:#EF4444;--amber:#F59E0B;--cyan:#06B6D4;--purple:#8B5CF6;
+  --radius:14px;--radius-sm:9px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:var(--muted);border-radius:3px}
+input,select,button,textarea{font-family:'Inter',sans-serif}
+button{cursor:pointer}
+
+/* ─── NAV ─── */
+.nav{
+  background:var(--bg);border-bottom:1px solid var(--border);
+  padding:0 28px;display:flex;align-items:center;justify-content:space-between;
+  height:64px;position:sticky;top:0;z-index:100;
+}
+.nav-logo{display:flex;align-items:center;gap:10px}
+.nav-logo-icon{
+  width:38px;height:38px;
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;
+}
+.nav-logo-text{font-size:18px;font-weight:800;letter-spacing:-0.4px}
+.nav-logo-text span{color:var(--blue)}
+.nav-tabs{display:flex;gap:4px}
+.nav-tab{
+  padding:8px 18px;border-radius:8px;border:none;background:transparent;
+  color:var(--dim);font-size:13px;font-weight:500;transition:all .2s;position:relative;
+}
+.nav-tab:hover{background:var(--surface);color:var(--text)}
+.nav-tab.active{background:var(--surface);color:var(--blue)}
+.nav-badge{
+  background:var(--red);color:#fff;font-size:10px;font-weight:700;
+  padding:2px 6px;border-radius:20px;margin-left:5px;
+}
+
+/* ─── HERO ─── */
+.hero{
+  background:linear-gradient(160deg,#0F172A 0%,#1a2744 60%,#0F172A 100%);
+  padding:56px 28px 40px;text-align:center;position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);
+  width:700px;height:350px;
+  background:radial-gradient(ellipse,rgba(59,130,246,.12) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-eye{font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--blue);margin-bottom:14px}
+.hero h1{font-size:44px;font-weight:900;line-height:1.08;letter-spacing:-1.5px;margin-bottom:14px}
+.hero h1 span{background:linear-gradient(90deg,var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{color:var(--dim);font-size:15px;max-width:460px;margin:0 auto 36px;line-height:1.65}
+.hero-stats{display:flex;gap:40px;justify-content:center;flex-wrap:wrap}
+.hero-stat-val{font-size:32px;font-weight:800;color:var(--text)}
+.hero-stat-lbl{font-size:11px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-top:3px}
+
+/* ─── FILTERS ─── */
+.filters{
+  padding:16px 28px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:64px;z-index:90;
+}
+.filter-lbl{font-size:11px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-right:2px}
+.filter-btn{
+  padding:6px 16px;border-radius:20px;border:1px solid var(--border);
+  background:transparent;color:var(--sub);font-size:13px;font-weight:500;transition:all .2s;
+}
+.filter-btn:hover{border-color:var(--blue);color:var(--blue)}
+.filter-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.filter-search{
+  flex:1;max-width:280px;background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:8px 14px;color:var(--text);font-size:13px;outline:none;
+}
+.filter-search::placeholder{color:var(--muted)}
+.filter-search:focus{border-color:var(--blue)}
+
+/* ─── VEHICLE GRID ─── */
+.grid-wrap{padding:24px 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.v-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;transition:all .25s;position:relative;
+}
+.v-card:hover{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 14px 40px rgba(59,130,246,.14)}
+.v-card-top{padding:22px 22px 14px;display:flex;align-items:flex-start;gap:14px}
+.v-card-icon{width:58px;height:58px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.v-card-name{font-size:16px;font-weight:700;color:var(--text)}
+.v-card-type{font-size:11px;color:var(--dim);font-weight:500;text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.v-card-status-badge{position:absolute;top:16px;right:16px}
+.badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px}
+.v-card-details{padding:0 22px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.v-detail{background:var(--bg);border-radius:8px;padding:8px 12px}
+.v-detail-lbl{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.v-detail-val{font-size:13px;font-weight:600;color:#CBD5E1;margin-top:2px}
+.v-card-price{padding:0 22px 14px;display:flex;align-items:baseline;gap:4px}
+.price-val{font-size:26px;font-weight:800}
+.price-unit{font-size:12px;color:var(--dim)}
+.v-card-actions{padding:0 22px 20px;display:flex;gap:10px}
+.btn-book{
+  flex:1;padding:10px;background:linear-gradient(135deg,var(--blue),var(--indigo));
+  border:none;border-radius:10px;color:#fff;font-size:13px;font-weight:600;transition:all .2s;
+}
+.btn-book:hover:not(:disabled){opacity:.88;transform:translateY(-1px)}
+.btn-book:disabled{background:var(--border);color:var(--muted);cursor:not-allowed;transform:none}
+
+/* ─── MODAL OVERLAY ─── */
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:500;
+  display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(5px);
+}
+.overlay.show{display:flex}
+.modal{
+  background:var(--surface);border:1px solid var(--border);border-radius:20px;
+  width:100%;max-width:520px;max-height:90vh;overflow-y:auto;
+}
+.modal-hdr{padding:24px 24px 0;display:flex;justify-content:space-between;align-items:flex-start}
+.modal-title{font-size:19px;font-weight:700}
+.modal-sub{font-size:13px;color:var(--dim);margin-top:3px}
+.modal-close{
+  width:32px;height:32px;border-radius:8px;border:1px solid var(--border);
+  background:var(--bg);color:var(--sub);font-size:15px;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;transition:all .2s;
+}
+.modal-close:hover{background:var(--border);color:var(--text)}
+.modal-body{padding:20px 24px 24px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grp{margin-bottom:15px}
+.form-grp label{display:block;font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}
+.form-input,.form-select{
+  width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;
+  padding:10px 14px;color:var(--text);font-size:14px;outline:none;transition:border .2s;
+}
+.form-input:focus,.form-select:focus{border-color:var(--blue)}
+.form-input::placeholder{color:var(--muted)}
+.form-input.err,.form-select.err{border-color:var(--red)}
+.err-msg{font-size:11px;color:var(--red);margin-top:4px}
+.price-summary{background:var(--bg);border-radius:12px;padding:16px;margin-bottom:16px;border:1px solid var(--border)}
+.ps-row{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-bottom:7px}
+.ps-total{display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:10px;margin-top:4px;font-size:15px;font-weight:700;color:var(--text)}
+.ps-total span:last-child{color:var(--blue)}
+.btn-confirm{
+  width:100%;padding:13px;background:linear-gradient(135deg,var(--blue),var(--indigo));
+  border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:700;transition:opacity .2s;
+}
+.btn-confirm:hover{opacity:.9}
+
+/* ─── SUCCESS ─── */
+.success-wrap{text-align:center;padding:40px 24px}
+.success-icon{font-size:58px;margin-bottom:14px}
+.success-title{font-size:22px;font-weight:800;margin-bottom:8px}
+.success-sub{font-size:14px;color:var(--dim);line-height:1.65;margin-bottom:22px}
+.booking-ref{background:var(--bg);border:1px solid var(--blue);border-radius:10px;padding:12px;font-size:14px;color:var(--blue);font-weight:700;letter-spacing:1.5px;margin-bottom:22px}
+.btn-done{padding:11px 32px;background:linear-gradient(135deg,var(--blue),var(--indigo));border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:600}
+
+/* ─── ADMIN ─── */
+.admin-wrap{padding:24px 28px}
+.admin-hdr{margin-bottom:24px}
+.admin-title{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.admin-sub{font-size:13px;color:var(--dim);margin-top:4px}
+
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:26px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.sc-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:14px}
+.sc-val{font-size:30px;font-weight:800}
+.sc-lbl{font-size:12px;color:var(--dim);font-weight:500;margin-top:3px}
+
+.admin-tabs{display:flex;gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:22px;border:1px solid var(--border)}
+.atab{flex:1;padding:9px;border:none;background:transparent;color:var(--dim);font-size:13px;font-weight:500;border-radius:9px;transition:all .2s}
+.atab.active{background:var(--surface);color:var(--text)}
+.atab:hover:not(.active){color:var(--sub)}
+
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px}
+.table-toolbar{padding:15px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px}
+.tt-title{font-size:15px;font-weight:700}
+.tt-sub{font-size:12px;color:var(--dim);margin-top:2px}
+.t-search{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:7px 12px;color:var(--text);font-size:13px;outline:none;width:220px}
+.t-search:focus{border-color:var(--blue)}
+.t-search::placeholder{color:var(--muted)}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{padding:11px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap}
+tbody td{padding:13px 16px;font-size:13px;color:#CBD5E1;border-bottom:1px solid #1E293B;vertical-align:middle;white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(59,130,246,.04)}
+.td-veh{display:flex;align-items:center;gap:10px}
+.td-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.td-primary{font-weight:600;color:var(--text)}
+.td-secondary{font-size:11px;color:var(--dim)}
+.empty-st{text-align:center;padding:48px;color:var(--muted)}
+.empty-st-icon{font-size:40px;margin-bottom:10px}
+.btn-sm{padding:5px 12px;border-radius:7px;border:none;font-size:12px;font-weight:600;transition:all .2s;margin-right:5px}
+.btn-sm:last-child{margin-right:0}
+.bd{background:rgba(239,68,68,.13);color:var(--red)}
+.bd:hover{background:var(--red);color:#fff}
+.be{background:rgba(59,130,246,.13);color:var(--blue)}
+.be:hover{background:var(--blue);color:#fff}
+.bg{background:rgba(16,185,129,.13);color:var(--green)}
+.bg:hover{background:var(--green);color:#fff}
+.bw{background:rgba(245,158,11,.13);color:var(--amber)}
+.bw:hover{background:var(--amber);color:#fff}
+
+/* ─── ADD VEHICLE CARD ─── */
+.add-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:18px}
+.add-card-hdr{display:flex;justify-content:space-between;align-items:center}
+.add-card-title{font-size:15px;font-weight:700}
+.btn-toggle{padding:7px 16px;background:rgba(59,130,246,.13);border:1px solid rgba(59,130,246,.3);border-radius:8px;color:var(--blue);font-size:13px;font-weight:600;transition:all .2s}
+.btn-toggle:hover{background:var(--blue);color:#fff}
+.add-form{margin-top:18px;display:none}
+.add-form.show{display:block}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:13px;margin-bottom:14px}
+.btn-add{padding:10px 22px;background:linear-gradient(135deg,var(--blue),var(--indigo));border:none;border-radius:10px;color:#fff;font-size:13px;font-weight:600}
+.btn-cancel{padding:10px 22px;background:var(--border);border:none;border-radius:10px;color:var(--sub);font-size:13px;font-weight:600;margin-left:8px}
+
+/* ─── REVENUE ─── */
+.rev-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:18px}
+.rev-title{font-size:15px;font-weight:700;margin-bottom:18px}
+.rev-row{display:flex;align-items:center;gap:12px;margin-bottom:13px}
+.rev-lbl{font-size:12px;color:var(--sub);width:110px;flex-shrink:0}
+.rev-track{flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.rev-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .6s cubic-bezier(.4,0,.2,1)}
+.rev-val{font-size:12px;font-weight:700;color:var(--text);width:90px;text-align:right;flex-shrink:0}
+
+/* ─── DELETE CONFIRM ─── */
+.del-wrap{text-align:center;padding:34px 24px}
+.del-icon{font-size:50px;margin-bottom:14px}
+.del-title{font-size:19px;font-weight:700;margin-bottom:8px}
+.del-sub{font-size:13px;color:var(--dim);line-height:1.65;margin-bottom:24px}
+.del-actions{display:flex;gap:12px;justify-content:center}
+
+/* ─── TOAST ─── */
+.toast{
+  position:fixed;bottom:24px;right:24px;z-index:999;
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:14px 20px;font-size:13px;font-weight:500;color:var(--text);
+  display:flex;align-items:center;gap:10px;
+  transform:translateY(100px);opacity:0;transition:all .35s;max-width:300px;
+  box-shadow:0 8px 32px rgba(0,0,0,.4);
+}
+.toast.show{transform:translateY(0);opacity:1}
+.toast-icon{font-size:18px}
+
+/* ─── EMPTY ─── */
+#empty-vehicles{display:none;text-align:center;padding:48px;color:var(--dim)}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:640px){
+  .hero h1{font-size:28px}
+  .nav-logo-text{font-size:15px}
+  .nav-tab{padding:7px 10px;font-size:12px}
+  .form-row{grid-template-columns:1fr}
+  .hero-stats{gap:22px}
+  table{font-size:12px}
+  thead th,tbody td{padding:9px 10px}
+  .filters{padding:12px 16px}
+  .grid-wrap{padding:16px}
+  .admin-wrap{padding:16px}
+  .hero{padding:40px 16px 30px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo">
+    <div class="nav-logo-icon">🚗</div>
+    <div class="nav-logo-text">Drive<span>Easy</span></div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchView('customer')">🏠 Browse</button>
+    <button class="nav-tab" id="admin-tab-btn" onclick="switchView('admin')">⚙️ Admin</button>
+  </div>
+</nav>
+
+<!-- ══ CUSTOMER VIEW ══ -->
+<div id="view-customer">
+  <div class="hero">
+    <div class="hero-eye">Vehicle Rental Service</div>
+    <h1>Find Your <span>Perfect Ride</span></h1>
+    <p class="hero-sub">Premium fleet. Transparent pricing. Instant booking with doorstep delivery.</p>
+    <div class="hero-stats">
+      <div><div class="hero-stat-val" id="stat-available">0</div><div class="hero-stat-lbl">Available</div></div>
+      <div><div class="hero-stat-val" id="stat-total">0</div><div class="hero-stat-lbl">Total Fleet</div></div>
+      <div><div class="hero-stat-val" id="stat-rented">0</div><div class="hero-stat-lbl">Currently Rented</div></div>
+      <div><div class="hero-stat-val">24/7</div><div class="hero-stat-lbl">Support</div></div>
+    </div>
+  </div>
+
+  <div class="filters">
+    <span class="filter-lbl">Filter:</span>
+    <button class="filter-btn active" onclick="setFilter('All',this)">All</button>
+    <button class="filter-btn" onclick="setFilter('Sedan',this)">Sedan</button>
+    <button class="filter-btn" onclick="setFilter('SUV',this)">SUV</button>
+    <button class="filter-btn" onclick="setFilter('Bike',this)">Bike</button>
+    <button class="filter-btn" onclick="setFilter('Scooter',this)">Scooter</button>
+    <button class="filter-btn" onclick="setFilter('Van',this)">Van</button>
+    <input class="filter-search" placeholder="🔍  Search vehicle or plate…" oninput="searchVehicles(this.value)" />
+  </div>
+
+  <div class="grid-wrap">
+    <div class="grid" id="vehicle-grid"></div>
+    <div id="empty-vehicles" style="display:none;text-align:center;padding:48px;color:#475569">
+      <div style="font-size:40px;margin-bottom:10px">🔍</div>
+      <div>No vehicles match your search.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADMIN VIEW ══ -->
+<div id="view-admin" style="display:none">
+  <div class="admin-wrap">
+    <div class="admin-hdr">
+      <div class="admin-title">Admin Dashboard</div>
+      <div class="admin-sub">Manage fleet, bookings, and revenue in one place</div>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="stat-grid" id="admin-stats"></div>
+
+    <!-- ADMIN TABS -->
+    <div class="admin-tabs">
+      <button class="atab active" onclick="switchAdminTab('bookings',this)">📋 Bookings</button>
+      <button class="atab" onclick="switchAdminTab('vehicles',this)">🚗 Fleet</button>
+      <button class="atab" onclick="switchAdminTab('revenue',this)">💰 Revenue</button>
+    </div>
+
+    <!-- BOOKINGS PANEL -->
+    <div id="panel-bookings">
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div><div class="tt-title">All Bookings</div><div class="tt-sub" id="booking-count"></div></div>
+          <input class="t-search" placeholder="🔍  Search…" oninput="filterBookings(this.value)"/>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th>Booking ID</th><th>Customer</th><th>Vehicle</th><th>Dates</th>
+              <th>Days</th><th>Total</th><th>Payment</th><th>Status</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="bookings-tbody"></tbody>
+          </table>
+        </div>
+        <div id="empty-bookings" style="display:none" class="empty-st"><div class="empty-st-icon">📋</div><div>No bookings yet.</div></div>
+      </div>
+    </div>
+
+    <!-- FLEET PANEL -->
+    <div id="panel-vehicles" style="display:none">
+      <div class="add-card">
+        <div class="add-card-hdr">
+          <div class="add-card-title">➕ Add New Vehicle</div>
+          <button class="btn-toggle" onclick="toggleAddForm()">+ Add Vehicle</button>
+        </div>
+        <div class="add-form" id="add-vehicle-form">
+          <div class="form-grid">
+            <div class="form-grp" style="margin-bottom:0"><label>Vehicle Name *</label><input class="form-input" id="av-name" placeholder="e.g. Toyota Innova"/><div class="err-msg" id="err-av-name"></div></div>
+            <div class="form-grp" style="margin-bottom:0"><label>Number Plate *</label><input class="form-input" id="av-plate" placeholder="TN-01-AA-0001"/><div class="err-msg" id="err-av-plate"></div></div>
+            <div class="form-grp" style="margin-bottom:0"><label>Price / Day (₹) *</label><input class="form-input" id="av-price" type="number" placeholder="1500"/><div class="err-msg" id="err-av-price"></div></div>
+            <div class="form-grp" style="margin-bottom:0"><label>Seats</label><input class="form-input" id="av-seats" type="number" value="5"/></div>
+            <div class="form-grp" style="margin-bottom:0">
+              <label>Type</label>
+              <select class="form-select" id="av-type">
+                <option>Sedan</option><option>SUV</option><option>Bike</option><option>Scooter</option><option>Van</option>
+              </select>
+            </div>
+            <div class="form-grp" style="margin-bottom:0">
+              <label>Fuel</label>
+              <select class="form-select" id="av-fuel">
+                <option>Petrol</option><option>Diesel</option><option>Electric</option><option>CNG</option>
+              </select>
+            </div>
+            <div class="form-grp" style="margin-bottom:0">
+              <label>Emoji Icon</label>
+              <select class="form-select" id="av-icon">
+                <option>🚗</option><option>🚙</option><option>🚕</option><option>🚐</option>
+                <option>🏍️</option><option>🛵</option><option>🚌</option><option>🛻</option>
+              </select>
+            </div>
+            <div class="form-grp" style="margin-bottom:0">
+              <label>Card Color</label>
+              <input type="color" id="av-color" value="#3B82F6" style="width:100%;height:40px;background:#0F172A;border:1px solid #334155;border-radius:10px;cursor:pointer;padding:4px"/>
+            </div>
+          </div>
+          <button class="btn-add" onclick="addVehicle()">Add Vehicle</button>
+          <button class="btn-cancel" onclick="cancelAddForm()">Cancel</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div><div class="tt-title">Fleet Management</div><div class="tt-sub" id="fleet-count"></div></div>
+          <input class="t-search" placeholder="🔍  Search…" oninput="filterFleet(this.value)"/>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th>Vehicle</th><th>Type</th><th>Plate</th><th>Seats</th>
+              <th>Fuel</th><th>Price/Day</th><th>Status</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="fleet-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- REVENUE PANEL -->
+    <div id="panel-revenue" style="display:none">
+      <div class="rev-card">
+        <div class="rev-title">💰 Revenue by Vehicle Type</div>
+        <div id="rev-bars"><div style="color:#475569;font-size:13px">No revenue data yet.</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div><div class="tt-title">Paid Bookings</div><div class="tt-sub" id="rev-count"></div></div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th>Booking ID</th><th>Vehicle</th><th>Customer</th><th>Days</th><th>Amount</th><th>Payment</th><th>Status</th>
+            </tr></thead>
+            <tbody id="rev-tbody"></tbody>
+          </table>
+        </div>
+        <div id="empty-rev" style="display:none" class="empty-st"><div class="empty-st-icon">💰</div><div>No revenue yet.</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ BOOKING MODAL ══ -->
+<div class="overlay" id="booking-overlay">
+  <div class="modal" id="booking-modal">
+    <div class="modal-hdr">
+      <div>
+        <div class="modal-title" id="bm-title">Book Vehicle</div>
+        <div class="modal-sub" id="bm-sub"></div>
+      </div>
+      <button class="modal-close" onclick="closeBooking()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-grp"><label>Full Name *</label><input class="form-input" id="f-name" placeholder="Your full name"/><div class="err-msg" id="e-name"></div></div>
+        <div class="form-grp"><label>Phone Number *</label><input class="form-input" id="f-phone" placeholder="10-digit number" maxlength="10"/><div class="err-msg" id="e-phone"></div></div>
+      </div>
+      <div class="form-grp"><label>Email Address *</label><input class="form-input" id="f-email" placeholder="your@email.com"/><div class="err-msg" id="e-email"></div></div>
+      <div class="form-row">
+        <div class="form-grp"><label>Pick-up Date *</label><input type="date" class="form-input" id="f-from"/><div class="err-msg" id="e-from"></div></div>
+        <div class="form-grp"><label>Return Date *</label><input type="date" class="form-input" id="f-to"/><div class="err-msg" id="e-to"></div></div>
+      </div>
+      <div class="form-row">
+        <div class="form-grp">
+          <label>Purpose</label>
+          <select class="form-select" id="f-purpose">
+            <option>Personal</option><option>Business</option><option>Tourism</option><option>Wedding</option><option>Airport Transfer</option>
+          </select>
+        </div>
+        <div class="form-grp">
+          <label>Payment Mode</label>
+          <select class="form-select" id="f-payment">
+            <option>Cash</option><option>UPI</option><option>Card</option><option>Net Banking</option>
+          </select>
+        </div>
+      </div>
+      <div class="price-summary">
+        <div class="ps-row"><span id="ps-days-label">₹0 × 1 day</span><span id="ps-amount">₹0</span></div>
+        <div class="ps-row"><span>Service fee</span><span>₹0</span></div>
+        <div class="ps-total"><span>Total Amount</span><span id="ps-total">₹0</span></div>
+      </div>
+      <button class="btn-confirm" id="btn-confirm-booking" onclick="confirmBooking()">Confirm Booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SUCCESS MODAL ══ -->
+<div class="overlay" id="success-overlay">
+  <div class="modal" style="max-width:440px">
+    <div class="success-wrap">
+      <div class="success-icon">🎉</div>
+      <div class="success-title">Booking Confirmed!</div>
+      <div class="success-sub" id="success-msg"></div>
+      <div class="booking-ref" id="success-ref"></div>
+      <button class="btn-done" onclick="closeSuccess()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DELETE CONFIRM MODAL ══ -->
+<div class="overlay" id="delete-overlay">
+  <div class="modal" style="max-width:380px">
+    <div class="del-wrap">
+      <div class="del-icon">⚠️</div>
+      <div class="del-title">Delete Vehicle?</div>
+      <div class="del-sub">This action cannot be undone. The vehicle will be permanently removed from the fleet.</div>
+      <div class="del-actions">
+        <button class="btn-sm bd" style="padding:10px 24px;font-size:13px" onclick="confirmDelete()">Yes, Delete</button>
+        <button class="btn-sm be" style="padding:10px 24px;font-size:13px" onclick="closeDelete()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast"><span class="toast-icon" id="toast-icon">✅</span><span id="toast-msg"></span></div>
+
+<script>
+// ─── STATE ─────────────────────────────────────────────────────────────────────
+let vehicles = [
+  {id:1,name:"Toyota Camry",type:"Sedan",plate:"TN-01-AB-1234",seats:5,fuel:"Petrol",price:1200,icon:"🚗",status:"available",color:"#3B82F6"},
+  {id:2,name:"Mahindra Thar",type:"SUV",plate:"KA-02-CD-5678",seats:4,fuel:"Diesel",price:2500,icon:"🚙",status:"available",color:"#10B981"},
+  {id:3,name:"Honda Activa",type:"Scooter",plate:"MH-03-EF-9012",seats:2,fuel:"Petrol",price:400,icon:"🛵",status:"available",color:"#F59E0B"},
+  {id:4,name:"Tempo Traveller",type:"Van",plate:"DL-04-GH-3456",seats:12,fuel:"Diesel",price:4500,icon:"🚐",status:"available",color:"#8B5CF6"},
+  {id:5,name:"Royal Enfield",type:"Bike",plate:"GJ-05-IJ-7890",seats:2,fuel:"Petrol",price:900,icon:"🏍️",status:"available",color:"#EF4444"},
+  {id:6,name:"Hyundai Creta",type:"SUV",plate:"RJ-06-KL-2345",seats:5,fuel:"Petrol",price:2000,icon:"🚘",status:"available",color:"#06B6D4"},
+];
+let bookings = [];
+let nextVId = 7, nextBId = 1;
+let currentFilter = "All", currentSearch = "";
+let activeVehicle = null, deleteTarget = null;
+
+// ─── HELPERS ───────────────────────────────────────────────────────────────────
+const today = () => new Date().toISOString().split("T")[0];
+const fmt = d => new Date(d).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+const days = (a,b) => Math.max(1,Math.ceil((new Date(b)-new Date(a))/86400000));
+const rupee = n => "₹"+Number(n).toLocaleString("en-IN");
+const sc = {available:"#10B981",booked:"#EF4444",maintenance:"#F59E0B"};
+const bsc = {confirmed:"#10B981",cancelled:"#EF4444",completed:"#3B82F6",pending:"#F59E0B"};
+
+function showToast(msg,icon="✅"){
+  const t=document.getElementById("toast");
+  document.getElementById("toast-msg").textContent=msg;
+  document.getElementById("toast-icon").textContent=icon;
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),3000);
+}
+
+// ─── VIEW SWITCHING ─────────────────────────────────────────────────────────────
+function switchView(v){
+  document.getElementById("view-customer").style.display=v==="customer"?"":"none";
+  document.getElementById("view-admin").style.display=v==="admin"?"":"none";
+  document.querySelectorAll(".nav-tab").forEach((t,i)=>t.classList.toggle("active",(i===0&&v==="customer")||(i===1&&v==="admin")));
+  if(v==="admin"){ renderAdmin(); }
+  else { renderGrid(); updateHeroStats(); }
+}
+
+// ─── CUSTOMER ──────────────────────────────────────────────────────────────────
+function updateHeroStats(){
+  const avail = vehicles.filter(v=>v.status==="available").length;
+  const rented = vehicles.filter(v=>v.status==="booked").length;
+  document.getElementById("stat-available").textContent=avail;
+  document.getElementById("stat-total").textContent=vehicles.length;
+  document.getElementById("stat-rented").textContent=rented;
+}
+
+function setFilter(type,btn){
+  currentFilter=type;
+  document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  renderGrid();
+}
+
+function searchVehicles(q){ currentSearch=q; renderGrid(); }
+
+function renderGrid(){
+  const grid=document.getElementById("vehicle-grid");
+  const empty=document.getElementById("empty-vehicles");
+  const filtered=vehicles.filter(v=>{
+    const matchT=currentFilter==="All"||v.type===currentFilter;
+    const matchS=v.name.toLowerCase().includes(currentSearch.toLowerCase())||v.plate.toLowerCase().includes(currentSearch.toLowerCase());
+    return matchT&&matchS;
+  });
+  grid.innerHTML="";
+  if(!filtered.length){ empty.style.display="block"; return; }
+  empty.style.display="none";
+  filtered.forEach(v=>{
+    const avail=v.status==="available";
+    const btnLabel=v.status==="available"?"Book Now":v.status==="booked"?"Not Available":"In Maintenance";
+    grid.innerHTML+=`
+    <div class="v-card">
+      <div class="v-card-status-badge">
+        <span class="badge" style="background:${sc[v.status]}22;color:${sc[v.status]}">${v.status}</span>
+      </div>
+      <div class="v-card-top">
+        <div class="v-card-icon" style="background:${v.color}22">${v.icon}</div>
+        <div>
+          <div class="v-card-name">${v.name}</div>
+          <div class="v-card-type">${v.type} · ${v.plate}</div>
+        </div>
+      </div>
+      <div class="v-card-details">
+        <div class="v-detail"><div class="v-detail-lbl">Seats</div><div class="v-detail-val">${v.seats} persons</div></div>
+        <div class="v-detail"><div class="v-detail-lbl">Fuel</div><div class="v-detail-val">${v.fuel}</div></div>
+      </div>
+      <div class="v-card-price">
+        <span class="price-val">${rupee(v.price)}</span>
+        <span class="price-unit">/ day</span>
+      </div>
+      <div class="v-card-actions">
+        <button class="btn-book" ${!avail?"disabled":""} onclick="openBooking(${v.id})">${btnLabel}</button>
+      </div>
+    </div>`;
+  });
+}
+
+// ─── BOOKING MODAL ─────────────────────────────────────────────────────────────
+function openBooking(id){
+  activeVehicle=vehicles.find(v=>v.id===id);
+  if(!activeVehicle||activeVehicle.status!=="available") return;
+  document.getElementById("bm-title").textContent=`${activeVehicle.icon} Book ${activeVehicle.name}`;
+  document.getElementById("bm-sub").textContent=`${activeVehicle.type} · ${activeVehicle.plate} · ${rupee(activeVehicle.price)}/day`;
+  document.getElementById("f-name").value="";
+  document.getElementById("f-phone").value="";
+  document.getElementById("f-email").value="";
+  document.getElementById("f-from").value=today();
+  document.getElementById("f-to").value=today();
+  document.getElementById("f-purpose").value="Personal";
+  document.getElementById("f-payment").value="Cash";
+  ["name","phone","email","from","to"].forEach(k=>{ document.getElementById("e-"+k).textContent=""; document.getElementById("f-"+k).classList.remove("err"); });
+  updatePriceSummary();
+  document.getElementById("booking-overlay").classList.add("show");
+  document.getElementById("f-from").addEventListener("change",updatePriceSummary);
+  document.getElementById("f-to").addEventListener("change",updatePriceSummary);
+}
+
+function updatePriceSummary(){
+  if(!activeVehicle) return;
+  const from=document.getElementById("f-from").value;
+  const to=document.getElementById("f-to").value;
+  const d=from&&to?days(from,to):1;
+  const total=d*activeVehicle.price;
+  document.getElementById("ps-days-label").textContent=`${rupee(activeVehicle.price)} × ${d} day${d>1?"s":""}`;
+  document.getElementById("ps-amount").textContent=rupee(total);
+  document.getElementById("ps-total").textContent=rupee(total);
+  document.getElementById("btn-confirm-booking").textContent=`Confirm Booking · ${rupee(total)}`;
+}
+
+function closeBooking(){
+  document.getElementById("booking-overlay").classList.remove("show");
+  activeVehicle=null;
+}
+
+function validateBooking(){
+  let ok=true;
+  const name=document.getElementById("f-name").value.trim();
+  const phone=document.getElementById("f-phone").value.trim();
+  const email=document.getElementById("f-email").value.trim();
+  const from=document.getElementById("f-from").value;
+  const to=document.getElementById("f-to").value;
+  const setErr=(k,m)=>{ document.getElementById("e-"+k).textContent=m; document.getElementById("f-"+k).classList.add("err"); ok=false; };
+  const clrErr=(k)=>{ document.getElementById("e-"+k).textContent=""; document.getElementById("f-"+k).classList.remove("err"); };
+  if(!name){ setErr("name","Full name is required"); } else clrErr("name");
+  if(!/^[0-9]{10}$/.test(phone)){ setErr("phone","Enter valid 10-digit number"); } else clrErr("phone");
+  if(!email.includes("@")){ setErr("email","Enter a valid email address"); } else clrErr("email");
+  if(!from){ setErr("from","Select pick-up date"); } else clrErr("from");
+  if(!to||to<from){ setErr("to","Return date must be after pick-up"); } else clrErr("to");
+  return ok;
+}
+
+function confirmBooking(){
+  if(!validateBooking()) return;
+  const from=document.getElementById("f-from").value;
+  const to=document.getElementById("f-to").value;
+  const d=days(from,to);
+  const total=d*activeVehicle.price;
+  const bk={
+    id:"BK"+String(nextBId++).padStart(4,"0"),
+    vehicleId:activeVehicle.id,
+    vehicleName:activeVehicle.name,
+    vehicleType:activeVehicle.type,
+    vehicleIcon:activeVehicle.icon,
+    vehiclePlate:activeVehicle.plate,
+    customerName:document.getElementById("f-name").value.trim(),
+    customerPhone:document.getElementById("f-phone").value.trim(),
+    customerEmail:document.getElementById("f-email").value.trim(),
+    from,to,d,total,
+    purpose:document.getElementById("f-purpose").value,
+    payment:document.getElementById("f-payment").value,
+    status:"confirmed",
+    bookedAt:new Date().toLocaleString("en-IN"),
+  };
+  bookings.unshift(bk);
+  vehicles=vehicles.map(v=>v.id===activeVehicle.id?{...v,status:"booked"}:v);
+  closeBooking();
+  document.getElementById("success-msg").textContent=
+    `Your ${bk.vehicleName} is reserved from ${fmt(bk.from)} to ${fmt(bk.to)}. We'll contact you on ${bk.customerPhone}.`;
+  document.getElementById("success-ref").textContent="Booking ID: "+bk.id;
+  document.getElementById("success-overlay").classList.add("show");
+  updateHeroStats();
+  renderGrid();
+  updateAdminBadge();
+}
+
+function closeSuccess(){ document.getElementById("success-overlay").classList.remove("show"); }
+
+// ─── ADMIN ─────────────────────────────────────────────────────────────────────
+function updateAdminBadge(){
+  const active=bookings.filter(b=>b.status==="confirmed").length;
+  const btn=document.getElementById("admin-tab-btn");
+  const existing=btn.querySelector(".nav-badge");
+  if(existing) existing.remove();
+  if(active>0){ btn.innerHTML=`⚙️ Admin<span class="nav-badge">${active}</span>`; }
+}
+
+function renderAdmin(){
+  renderAdminStats();
+  renderBookingsTable("",bookings);
+  renderFleetTable("",vehicles);
+  renderRevenue();
+  updateAdminBadge();
+}
+
+function renderAdminStats(){
+  const avail=vehicles.filter(v=>v.status==="available").length;
+  const active=bookings.filter(b=>b.status==="confirmed").length;
+  const revenue=bookings.filter(b=>b.status!=="cancelled").reduce((s,b)=>s+b.total,0);
+  const maint=vehicles.filter(v=>v.status==="maintenance").length;
+  const stats=[
+    {icon:"🚗",bg:"#3B82F622",val:vehicles.length,lbl:"Total Vehicles"},
+    {icon:"✅",bg:"#10B98122",val:avail,lbl:"Available"},
+    {icon:"📋",bg:"#6366F122",val:bookings.length,lbl:"Total Bookings"},
+    {icon:"🔴",bg:"#EF444422",val:active,lbl:"Active Bookings"},
+    {icon:"💰",bg:"#F59E0B22",val:rupee(revenue),lbl:"Total Revenue"},
+    {icon:"🔧",bg:"#F59E0B22",val:maint,lbl:"In Maintenance"},
+  ];
+  document.getElementById("admin-stats").innerHTML=stats.map(s=>`
+    <div class="stat-card">
+      <div class="sc-icon" style="background:${s.bg}">${s.icon}</div>
+      <div class="sc-val">${s.val}</div>
+      <div class="sc-lbl">${s.lbl}</div>
+    </div>`).join("");
+}
+
+function switchAdminTab(tab,btn){
+  document.querySelectorAll(".atab").forEach(t=>t.classList.remove("active"));
+  btn.classList.add("active");
+  ["bookings","vehicles","revenue"].forEach(p=>document.getElementById("panel-"+p).style.display="none");
+  document.getElementById("panel-"+tab).style.display="";
+  if(tab==="revenue") renderRevenue();
+}
+
+// BOOKINGS TABLE
+function filterBookings(q){ renderBookingsTable(q,bookings); }
+function renderBookingsTable(q,bkList){
+  const filtered=bkList.filter(b=>
+    b.customerName.toLowerCase().includes(q.toLowerCase())||
+    b.vehicleName.toLowerCase().includes(q.toLowerCase())||
+    b.id.toLowerCase().includes(q.toLowerCase())
+  );
+  const tbody=document.getElementById("bookings-tbody");
+  const empty=document.getElementById("empty-bookings");
+  document.getElementById("booking-count").textContent=filtered.length+" records";
+  if(!filtered.length){ tbody.innerHTML=""; empty.style.display="block"; return; }
+  empty.style.display="none";
+  tbody.innerHTML=filtered.map(b=>`
+    <tr>
+      <td style="font-weight:700;color:#3B82F6;font-family:monospace">${b.id}</td>
+      <td><div class="td-primary">${b.customerName}</div><div class="td-secondary">${b.customerPhone}</div></td>
+      <td><div class="td-veh"><div class="td-icon" style="background:#3B82F622">${b.vehicleIcon}</div><div><div class="td-primary">${b.vehicleName}</div><div class="td-secondary">${b.vehiclePlate}</div></div></div></td>
+      <td><div style="font-size:12px">${fmt(b.from)}</div><div style="font-size:12px">${fmt(b.to)}</div></td>
+      <td style="font-weight:600">${b.d}d</td>
+      <td style="font-weight:700;color:#10B981">${rupee(b.total)}</td>
+      <td style="color:#94A3B8">${b.payment}</td>
+      <td><span class="badge" style="background:${bsc[b.status]}22;color:${bsc[b.status]}">${b.status}</span></td>
+      <td>${b.status==="confirmed"?`
+        <button class="btn-sm bg" onclick="completeBooking('${b.id}')">✓ Done</button>
+        <button class="btn-sm bd" onclick="cancelBooking('${b.id}')">✕</button>`:""
+      }</td>
+    </tr>`).join("");
+}
+
+function cancelBooking(id){
+  const bk=bookings.find(b=>b.id===id);
+  bookings=bookings.map(b=>b.id===id?{...b,status:"cancelled"}:b);
+  if(bk) vehicles=vehicles.map(v=>v.id===bk.vehicleId?{...v,status:"available"}:v);
+  renderAdmin(); renderGrid(); updateHeroStats();
+  showToast("Booking "+id+" cancelled","❌");
+}
+
+function completeBooking(id){
+  const bk=bookings.find(b=>b.id===id);
+  bookings=bookings.map(b=>b.id===id?{...b,status:"completed"}:b);
+  if(bk) vehicles=vehicles.map(v=>v.id===bk.vehicleId?{...v,status:"available"}:v);
+  renderAdmin(); renderGrid(); updateHeroStats();
+  showToast("Booking "+id+" marked complete","✅");
+}
+
+// FLEET TABLE
+function filterFleet(q){ renderFleetTable(q,vehicles); }
+function renderFleetTable(q,vList){
+  const filtered=vList.filter(v=>
+    v.name.toLowerCase().includes(q.toLowerCase())||
+    v.plate.toLowerCase().includes(q.toLowerCase())
+  );
+  document.getElementById("fleet-count").textContent=filtered.length+" vehicles";
+  document.getElementById("fleet-tbody").innerHTML=filtered.map(v=>`
+    <tr>
+      <td class="td-veh"><div class="td-icon" style="background:${v.color}22">${v.icon}</div><span style="font-weight:600;color:#F1F5F9">${v.name}</span></td>
+      <td>${v.type}</td>
+      <td style="font-family:monospace;color:#94A3B8">${v.plate}</td>
+      <td>${v.seats}</td>
+      <td>${v.fuel}</td>
+      <td style="font-weight:700;color:#10B981">${rupee(v.price)}</td>
+      <td><span class="badge" style="background:${sc[v.status]}22;color:${sc[v.status]}">${v.status}</span></td>
+      <td>
+        <button class="btn-sm bw" onclick="toggleMaintenance(${v.id})">${v.status==="maintenance"?"▶ Activate":"🔧 Maint."}</button>
+        <button class="btn-sm bd" onclick="openDelete(${v.id})">🗑 Delete</button>
+      </td>
+    </tr>`).join("");
+}
+
+function toggleMaintenance(id){
+  vehicles=vehicles.map(v=>v.id===id?{...v,status:v.status==="maintenance"?"available":"maintenance"}:v);
+  renderAdmin(); renderGrid(); updateHeroStats();
+  const v=vehicles.find(v=>v.id===id);
+  showToast(`${v.name} set to ${v.status}`,"🔧");
+}
+
+// DELETE
+function openDelete(id){ deleteTarget=id; document.getElementById("delete-overlay").classList.add("show"); }
+function closeDelete(){ document.getElementById("delete-overlay").classList.remove("show"); deleteTarget=null; }
+function confirmDelete(){
+  const v=vehicles.find(v=>v.id===deleteTarget);
+  vehicles=vehicles.filter(v=>v.id!==deleteTarget);
+  closeDelete();
+  renderAdmin(); renderGrid(); updateHeroStats();
+  showToast(`${v.name} deleted from fleet`,"🗑️");
+}
+
+// ADD VEHICLE
+let addFormOpen=false;
+function toggleAddForm(){
+  addFormOpen=!addFormOpen;
+  document.getElementById("add-vehicle-form").classList.toggle("show",addFormOpen);
+  document.querySelector(".btn-toggle").textContent=addFormOpen?"✕ Cancel":"+ Add Vehicle";
+}
+function cancelAddForm(){
+  addFormOpen=false;
+  document.getElementById("add-vehicle-form").classList.remove("show");
+  document.querySelector(".btn-toggle").textContent="+ Add Vehicle";
+}
+function addVehicle(){
+  const name=document.getElementById("av-name").value.trim();
+  const plate=document.getElementById("av-plate").value.trim();
+  const price=document.getElementById("av-price").value;
+  let ok=true;
+  const se=(id,m)=>{ document.getElementById("err-"+id).textContent=m; document.getElementById(id.replace("err-","")).classList.add("err"); ok=false; };
+  const ce=(id)=>{ document.getElementById("err-"+id).textContent=""; document.getElementById(id.replace("err-","")).classList.remove("err"); };
+  if(!name){ se("av-name","Vehicle name is required"); } else ce("av-name");
+  if(!plate){ se("av-plate","Plate number is required"); } else ce("av-plate");
+  if(!price||isNaN(price)||Number(price)<=0){ se("av-price","Enter a valid price"); } else ce("av-price");
+  if(!ok) return;
+  vehicles.push({
+    id:nextVId++,name,
+    type:document.getElementById("av-type").value,
+    plate:plate.toUpperCase(),
+    seats:Number(document.getElementById("av-seats").value)||5,
+    fuel:document.getElementById("av-fuel").value,
+    price:Number(price),
+    icon:document.getElementById("av-icon").value,
+    status:"available",
+    color:document.getElementById("av-color").value,
+  });
+  document.getElementById("av-name").value="";
+  document.getElementById("av-plate").value="";
+  document.getElementById("av-price").value="";
+  document.getElementById("av-seats").value="5";
+  cancelAddForm();
+  renderAdmin(); renderGrid(); updateHeroStats();
+  showToast("Vehicle added to fleet","✅");
+}
+
+// REVENUE
+function renderRevenue(){
+  const paid=bookings.filter(b=>b.status!=="cancelled");
+  const byType={};
+  paid.forEach(b=>{ byType[b.vehicleType]=(byType[b.vehicleType]||0)+b.total; });
+  const maxR=Math.max(...Object.values(byType),1);
+  const bars=document.getElementById("rev-bars");
+  if(!Object.keys(byType).length){
+    bars.innerHTML=`<div style="color:#475569;font-size:13px">No revenue data yet.</div>`;
+  } else {
+    bars.innerHTML=Object.entries(byType).sort((a,b)=>b[1]-a[1]).map(([t,r])=>`
+      <div class="rev-row">
+        <div class="rev-lbl">${t}</div>
+        <div class="rev-track"><div class="rev-fill" style="width:${(r/maxR)*100}%"></div></div>
+        <div class="rev-val">${rupee(r)}</div>
+      </div>`).join("");
+  }
+  document.getElementById("rev-count").textContent=paid.length+" records";
+  const empty=document.getElementById("empty-rev");
+  const tbody=document.getElementById("rev-tbody");
+  if(!paid.length){ tbody.innerHTML=""; empty.style.display="block"; return; }
+  empty.style.display="none";
+  tbody.innerHTML=paid.map(b=>`
+    <tr>
+      <td style="font-weight:700;color:#3B82F6;font-family:monospace">${b.id}</td>
+      <td>${b.vehicleIcon} ${b.vehicleName}</td>
+      <td>${b.customerName}</td>
+      <td>${b.d}d</td>
+      <td style="font-weight:700;color:#10B981">${rupee(b.total)}</td>
+      <td>${b.payment}</td>
+      <td><span class="badge" style="background:${bsc[b.status]}22;color:${bsc[b.status]}">${b.status}</span></td>
+    </tr>`).join("");
+}
+
+// OVERLAY CLOSE ON OUTSIDE CLICK
+document.getElementById("booking-overlay").addEventListener("click",function(e){ if(e.target===this) closeBooking(); });
+document.getElementById("delete-overlay").addEventListener("click",function(e){ if(e.target===this) closeDelete(); });
+
+// ─── INIT ──────────────────────────────────────────────────────────────────────
+renderGrid();
+updateHeroStats();
+</script>
+</body>
+</html>
